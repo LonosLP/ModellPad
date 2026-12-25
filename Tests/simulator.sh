@@ -5,7 +5,7 @@ set -euo pipefail
 APP=$1; SHOT=$2; ID=local.modellpad.k7x2
 IPAD=$(xcrun simctl list devices available | grep -m1 iPad | grep -oE '[0-9A-F-]{36}')
 trap 'xcrun simctl io "$IPAD" screenshot "$SHOT" || true' ERR
-xcrun simctl bootstatus "$IPAD" -b > /dev/null
+xcrun simctl bootstatus "$IPAD" -b
 xcrun simctl install "$IPAD" "$APP"
 DATA=$(xcrun simctl get_app_container "$IPAD" "$ID" data)
 SLOT="$DATA/Library/Application Support/Offene Modelle/22222222-2222-4222-8222-222222222222"
