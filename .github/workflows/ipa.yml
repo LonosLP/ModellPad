@@ -4,8 +4,8 @@ permissions:
   contents: read
 jobs:
   ipa:
-    runs-on: macos-26 # xcode-27 hangs once a simulator boots: actions/runner-images#15553
-    timeout-minutes: 12
+    runs-on: macos-26-intel # arm64 runners are short on capacity, xcode-27 hangs with a simulator (actions/runner-images#15553)
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - name: IPA bauen (unsigniert, wird beim Installieren signiert)
@@ -20,8 +20,8 @@ jobs:
           path: build/ModellPad.ipa
           if-no-files-found: error
   simulator:
-    runs-on: macos-26 # xcode-27 hangs once a simulator boots: actions/runner-images#15553
-    timeout-minutes: 12
+    runs-on: macos-26-intel # arm64 runners are short on capacity, xcode-27 hangs with a simulator (actions/runner-images#15553)
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - name: Im iPad-Simulator testen
