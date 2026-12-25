@@ -14,19 +14,24 @@ cp "$(dirname "$0")/probe.bbmodel" "$SLOT/model.bbmodel"
 touch -t 202001010000 "$SLOT/model.bbmodel"
 
 saved() { stat -f %m "$SLOT/model.bbmodel"; }
-wait_for_save() { # seconds, description
-    local before; before=$(saved)
-    for _ in $(seq "$1"); do
-        if [ "$(saved)" != "$before" ]; then echo "OK     $2"; return; fi
+wait_for_save() { # previous time, seconds, description
+    for _ in $(seq "$2"); do
+        if [ "$(saved)" != "$1" ]; then echo "OK     $3"; return; fi
         sleep 1
     done
-    echo "FEHLER $2"; false
+    echo "FEHLER $3"; false
 }
+BEFORE=$(saved)
 xcrun simctl launch "$IPAD" "$ID"
-wait_for_save 120 "Modell wieder geöffnet und automatisch gesichert"
+wait_for_save "$BEFORE" 120 "Modell wieder geöffnet und automatisch gesichert"
 ls "$DATA/Documents/Autospeicher" | grep "^Probe .*bbmodel"
 xcrun simctl io "$IPAD" screenshot "$SHOT"
-# The timer just fired, so a save within the next 10 seconds can only come from leaving the app
-sleep 2
+
+# With the timer practically off, a save can only come from leaving the app
+xcrun simctl terminate "$IPAD" "$ID"
+BEFORE=$(saved)
+xcrun simctl launch "$IPAD" "$ID" -snapshotInterval 3600
+sleep 90
+[ "$(saved)" = "$BEFORE" ] || { echo "FEHLER Takt war nicht abgeschaltet"; false; }
 xcrun simctl launch "$IPAD" com.apple.Preferences > /dev/null
-wait_for_save 10 "beim Verlassen der App gesichert"
+wait_for_save "$BEFORE" 30 "beim Verlassen der App gesichert"

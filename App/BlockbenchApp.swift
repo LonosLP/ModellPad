@@ -26,7 +26,10 @@ private final class BlockbenchController: UIViewController, WKUIDelegate {
             let store = try SnapshotStore(versions: URL.documentsDirectory.appending(path: "Autospeicher"),
                                           recovery: URL.applicationSupportDirectory.appending(path: "Offene Modelle"))
             let script = try String(contentsOf: Bundle.main.url(forResource: "autosave", withExtension: "js")!, encoding: .utf8)
-            start(BlockbenchHost(www: Bundle.main.url(forResource: "www", withExtension: nil)!, script: script, store: store))
+            // Only Tests/simulator.sh sets this, as a launch argument
+            let testInterval = UserDefaults.standard.double(forKey: "snapshotInterval")
+            start(BlockbenchHost(www: Bundle.main.url(forResource: "www", withExtension: nil)!, script: script, store: store,
+                                 snapshotInterval: testInterval > 0 ? testInterval : 30))
         } catch {
             // Without working autosave the app must not pretend to be safe
             DispatchQueue.main.async { self.showMessage("Start fehlgeschlagen: \(error.localizedDescription)") }
@@ -47,7 +50,7 @@ private final class BlockbenchController: UIViewController, WKUIDelegate {
         host.onExternalLink = { UIApplication.shared.open($0) }
         host.onExport = { [weak self] in self?.offer($0) }
         NotificationCenter.default.addObserver(self, selector: #selector(saveBeforeLeaving),
-                                               name: UIApplication.willResignActiveNotification, object: nil)
+                                               name: UIScene.willDeactivateNotification, object: nil)
         host.load()
     }
 
