@@ -1,0 +1,1 @@
+{"meta":{"format_version":"5.0","model_format":"free","box_uv":false},"name":"Probe","resolution":{"width":16,"height":16},"elements":[{"name":"kopf","type":"cube","from":[0,0,0],"to":[8,8,8],"uuid":"11111111-1111-4111-8111-111111111111"}],"groups":[],"outliner":["11111111-1111-4111-8111-111111111111"],"textures":[]}

@@ -1,0 +1,35 @@
+name: IPA bauen
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: IPA bauen (unsigniert, wird beim Installieren signiert)
+        run: |
+          xcodebuild -project ModellPad.xcodeproj -target ModellPad -configuration Release -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir build/Payload
+          cp -R build/Release-iphoneos/ModellPad.app build/Payload/
+          cd build && zip -qry ModellPad.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ModellPad-ipa
+          path: build/ModellPad.ipa
+          if-no-files-found: error
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Im iPad-Simulator testen
+        run: |
+          xcodebuild -project ModellPad.xcodeproj -target ModellPad -configuration Release -sdk iphonesimulator SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO -quiet
+          Tests/simulator.sh build/Release-iphonesimulator/ModellPad.app build/ipad.png
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ipad-bild
+          path: build/ipad.png
